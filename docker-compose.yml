@@ -1,0 +1,41 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mqtt-broker
+    ports:
+      - "1883:1883"
+    # Config wird inline geschrieben (siehe mosquitto.conf), damit kein
+    # Bind-Mount nötig ist – das funktioniert auch in Umgebungen, in denen
+    # das Projektverzeichnis für Container nicht erreichbar ist (z. B. $HOME 700).
+    command: >
+      /bin/sh -c "printf 'listener 1883 0.0.0.0\nallow_anonymous true\n' > /mosquitto/config/mosquitto.conf
+      && exec mosquitto -c /mosquitto/config/mosquitto.conf"
+
+  simulator:
+    build: .
+    container_name: mqtt-simulator
+    depends_on:
+      - mosquitto
+    environment:
+      MQTT_BROKER: mosquitto
+      MQTT_PORT: "1883"
+      PUBLISH_INTERVAL: "2"      # Sekunden zwischen zwei Messwerten
+      DAY_DURATION: "120"        # Dauer eines simulierten Tages in Sekunden
+      PV_PEAK_W: "6000"          # PV-Spitzenleistung in Watt
+      HEIZSTAB_W: "2000"         # Leistung des Heizstabs in Watt
+      BASE_LOAD_W: "400"         # Grundlast Haushalt in Watt
+    restart: unless-stopped
+
+  node-red:
+    image: nodered/node-red:latest
+    container_name: node-red
+    ports:
+      - "1880:1880"
+    volumes:
+      - node-red-data:/data
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
+volumes:
+  node-red-data:
