@@ -74,3 +74,5 @@ Startet drei Dienste:
 pip install -r requirements.txt
 MQTT_BROKER=localhost python mqtt_simulator.py
 ```
+
+*Disclaimer: Code wurde mit der Hilfe von KI (Mistral Vibe) erstellt und beschriebt ein ausschließlich fiktives Szenario*
